@@ -4,13 +4,11 @@ updates:
   - package-ecosystem: "maven"
     directory: "/zhizao-xietong"
     schedule:
-      interval: "weekly"
-      day: "monday"
-      time: "03:00"
-      timezone: "UTC"
-    open-pull-requests-limit: 5
+      interval: "monthly"
+    open-pull-requests-limit: 1
     commit-message:
       prefix: "chore"
+      prefix-development: "chore"
       include: "scope"
     groups:
       maven-minor-patch:
@@ -19,17 +17,19 @@ updates:
         update-types:
           - "minor"
           - "patch"
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - "version-update:semver-major"
 
   - package-ecosystem: "npm"
     directory: "/zhizao-xietong-web"
     schedule:
-      interval: "weekly"
-      day: "monday"
-      time: "03:10"
-      timezone: "UTC"
-    open-pull-requests-limit: 5
+      interval: "monthly"
+    open-pull-requests-limit: 1
     commit-message:
       prefix: "chore"
+      prefix-development: "chore"
       include: "scope"
     groups:
       web-minor-patch:
@@ -38,17 +38,19 @@ updates:
         update-types:
           - "minor"
           - "patch"
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - "version-update:semver-major"
 
   - package-ecosystem: "npm"
     directory: "/mobile-app"
     schedule:
-      interval: "weekly"
-      day: "monday"
-      time: "03:20"
-      timezone: "UTC"
-    open-pull-requests-limit: 5
+      interval: "monthly"
+    open-pull-requests-limit: 1
     commit-message:
       prefix: "chore"
+      prefix-development: "chore"
       include: "scope"
     groups:
       mobile-minor-patch:
@@ -57,22 +59,20 @@ updates:
         update-types:
           - "minor"
           - "patch"
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - "version-update:semver-major"
 
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "weekly"
-      day: "monday"
-      time: "03:30"
-      timezone: "UTC"
-    open-pull-requests-limit: 5
+      interval: "monthly"
+    open-pull-requests-limit: 1
     commit-message:
       prefix: "chore"
       include: "scope"
     groups:
-      actions-minor-patch:
+      actions-all:
         patterns:
           - "*"
-        update-types:
-          - "minor"
-          - "patch"
