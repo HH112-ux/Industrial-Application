@@ -24,7 +24,7 @@ module.exports = {
   extends: ['@commitlint/config-conventional'],
 
   ignores: [
-    (message) => /^chore\(deps\): (bump|update|pin)/i.test(message),
+    (message) => /^chore\((deps|deps-dev|ci|github-actions)\): (bump|update|pin)/i.test(message),
     (message) => /^Merge (branch|pull request|remote-tracking)/i.test(message),
     (message) => /^Revert ".+"$/.test(message)
   ],
