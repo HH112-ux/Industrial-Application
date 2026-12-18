@@ -16,6 +16,60 @@
 - 工单质检完工后生成待入库单，确认入库按「产品编码 + 车间」原子累加成品库存，取消需填写原因
 - Web 管理端（看板、主数据、计划、工单、成品入库）与 uni-app 移动端（工单、报工、设备）
 
+## 架构概览
+
+```mermaid
+flowchart TB
+    subgraph FIELD["车间现场"]
+        DEV["生产设备<br/>MQTT 上报状态与遥测"]
+        MOB["uni-app 移动端<br/>工单 · 报工 · 设备"]
+    end
+
+    subgraph EDGE["接入与前端"]
+        MQTT["Mosquitto MQTT Broker<br/>持久会话 · ACL · TLS"]
+        NGINX["Nginx 前端容器 :8081<br/>静态资源 + /api 反向代理"]
+    end
+
+    subgraph SERVER["zhizao-xietong · Spring Boot 3.3 / Java 17"]
+        GW["MQTT 设备网关<br/>断线重连重订阅 · 设备签名校验 · 上报去重"]
+        API["REST API · Spring Security + JWT<br/>写操作审计"]
+        BIZ["业务编排<br/>工艺与 BOM 版本 · 物料齐套预占<br/>工单状态机 · 质检 · 成品入库"]
+    end
+
+    subgraph DATA["数据层 · Docker Compose"]
+        MYSQL[("MySQL 8<br/>业务数据 · 状态历史 · 审计记录")]
+        REDIS[("Redis 7<br/>登录限流计数")]
+    end
+
+    DEV -->|"factory/devices/+/status"| MQTT --> GW
+    MOB --> NGINX
+    NGINX -->|"/api"| API
+    GW --> MYSQL
+    API --> BIZ --> MYSQL
+    API --> REDIS
+```
+
+- **设备接入**：Paho MQTT 订阅 `factory/devices/+/status`，持久会话与重连重订阅；设备凭证使用 `key_id + HMAC-SHA256`，遥测按幂等键去重后入库。
+- **执行主线**：生产计划下达工单，开工前齐套校验并预占物料，报工支持多次累计与幂等重试，质检通过并完工后生成待入库单。
+- **边界**：服务单工厂内部协同，不做跨工厂 SaaS 与 APS 自动排程求解；模拟遥测默认关闭，开启后数据标记 `source=SIMULATED`。
+
+### 工单状态机
+
+```mermaid
+stateDiagram-v2
+    state "待生产 PENDING" as PENDING
+    state "生产中 IN_PRODUCTION" as IN_PRODUCTION
+    state "待质检 PENDING_QC" as PENDING_QC
+    state "已完工 FINISHED" as FINISHED
+
+    [*] --> PENDING: 生产计划下达
+    PENDING --> IN_PRODUCTION: 开工 · 齐套校验并预占物料
+    IN_PRODUCTION --> PENDING_QC: 累计报满 · 同事务转待质检
+    PENDING_QC --> IN_PRODUCTION: 质检不合格退回
+    PENDING_QC --> FINISHED: 质检通过 · 生成待入库单
+    FINISHED --> [*]
+```
+
 ## 技术栈
 
 | 层 | 技术 | 版本 |
