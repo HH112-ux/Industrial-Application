@@ -1,5 +1,10 @@
 # Industrial Application — 离散制造 MES
 
+[![CI](https://github.com/HH112-ux/Industrial-Application/actions/workflows/ci.yml/badge.svg)](https://github.com/HH112-ux/Industrial-Application/actions/workflows/ci.yml)
+[![Java 17](https://img.shields.io/badge/Java-17-orange.svg)](https://openjdk.org/projects/jdk/17/)
+[![Spring Boot 3.3](https://img.shields.io/badge/Spring%20Boot-3.3-6DB33F.svg)](https://spring.io/projects/spring-boot)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 面向离散制造车间的生产管理系统，覆盖设备接入、物料与 BOM、工艺路线、生产计划、工单执行、质检与设备维保。系统定位、角色与目标能力见 [产品介绍](docs/PRODUCT-OVERVIEW.md)。
 
 ## 核心能力
